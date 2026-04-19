@@ -1,0 +1,9 @@
+{
+    "image": "mcr.microsoft.com/devcontainers/base:debian",
+    "workspaceFolder": "/workspaces/cext",
+    "features": {
+        "ghcr.io/devcontainers-extra/features/bun:1": {}
+    },
+    "postCreateCommand": "bun add --global web-ext",
+    "postStartCommand": "git config --global --add safe.directory ${containerWorkspaceFolder}"
+}
