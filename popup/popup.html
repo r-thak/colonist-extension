@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Colonist Enhancer Controls</title>
+  <style>
+    body {
+      width: 280px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #2e3136;
+      color: #fff;
+      margin: 0;
+      padding: 15px;
+    }
+    h2 {
+      margin-top: 0;
+      font-size: 18px;
+      border-bottom: 2px solid #dc7128;
+      padding-bottom: 5px;
+    }
+    .setting {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .setting label {
+      font-size: 14px;
+      cursor: pointer;
+    }
+    input[type="checkbox"] { cursor: pointer; }
+    .field {
+      margin-bottom: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      margin-bottom: 4px;
+      color: #bbb;
+    }
+    .field input[type="text"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 6px 8px;
+      border-radius: 4px;
+      border: 1px solid #555;
+      background: #1e2126;
+      color: #fff;
+      font-size: 13px;
+    }
+    .status {
+      font-size: 11px;
+      color: #9aa0a6;
+      line-height: 1.4;
+      margin: 10px 0;
+      padding: 8px;
+      background: #1e2126;
+      border-radius: 4px;
+      border: 1px solid #444;
+    }
+    .btn {
+      width: 100%;
+      background-color: #dc7128;
+      color: white;
+      border: none;
+      padding: 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      margin-top: 8px;
+    }
+    .btn.secondary {
+      background: #444;
+      color: #eee;
+    }
+    .btn:hover { filter: brightness(1.08); }
+  </style>
+</head>
+<body>
+  <h2>Enhancer Controls</h2>
+
+  <div class="setting">
+    <label for="fullscreen-toggle">Fullscreen Mode</label>
+    <input type="checkbox" id="fullscreen-toggle">
+  </div>
+
+  <div class="setting">
+    <label for="tracker-toggle">Resource Tracker</label>
+    <input type="checkbox" id="tracker-toggle">
+  </div>
+
+  <div class="setting">
+    <label for="dice-engine-toggle">Balanced Dice Odds</label>
+    <input type="checkbox" id="dice-engine-toggle">
+  </div>
+
+  <div class="setting">
+    <label for="hide-chat-toggle">Hide Game Chat</label>
+    <input type="checkbox" id="hide-chat-toggle">
+  </div>
+
+  <div class="field">
+    <label for="player-name-override">Your player name (optional override)</label>
+    <input type="text" id="player-name-override" placeholder="Match in-game name exactly" autocomplete="off">
+  </div>
+
+  <div class="status" id="ce-status">Status: …</div>
+
+  <button type="button" class="btn secondary" id="reset-cards-btn">Reset card counts</button>
+  <button type="button" class="btn secondary" id="reset-dice-btn">Reset dice deck</button>
+  <button type="button" class="btn" id="reset-all-btn">Full reset (cards + dice)</button>
+
+  <script src="popup.js"></script>
+</body>
+</html>

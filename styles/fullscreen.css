@@ -1,0 +1,52 @@
+/* Fullscreen: hide ad columns; do NOT force #game-canvas width (causes stretch vs buffer). */
+
+body.ce-fullscreen-enabled #in_game_ad_left,
+body.ce-fullscreen-enabled #in_game_ad_right,
+body.ce-fullscreen-enabled #in_game_ad_bottom,
+body.ce-fullscreen-enabled #in_game_ad_bottom_small,
+body.ce-fullscreen-enabled .in_game_ad_left,
+body.ce-fullscreen-enabled .in_game_ad_right {
+    display: none !important;
+    pointer-events: none !important;
+}
+
+/* Hide legacy ad ids if present */
+body.ce-fullscreen-enabled #in-game-ad-left,
+body.ce-fullscreen-enabled #in-game-ad-right,
+body.ce-fullscreen-enabled [class*="remove_ad_in_game"],
+body.ce-fullscreen-enabled [class*="remove_ads_button"] {
+    display: none !important;
+}
+
+/* ============================================
+   HIDE GAME CHAT
+   ============================================ */
+
+body.ce-chat-hidden #lobby_chat_button,
+body.ce-chat-hidden [class*="chatButton"],
+body.ce-chat-hidden [class*="chat_button"],
+body.ce-chat-hidden [class*="chatInput"],
+body.ce-chat-hidden [class*="chat_input"],
+body.ce-chat-hidden [class*="chatContainer"],
+body.ce-chat-hidden [class*="chat_container"] {
+    display: none !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+}
+
+body.ce-chat-hidden [class*="chatWrapper"],
+body.ce-chat-hidden [class*="chat_wrapper"] {
+    display: none !important;
+}
+
+body.ce-chat-hidden #scene_room_right_message_container,
+body.ce-chat-hidden [class*="right_message_container"] {
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+body.ce-chat-hidden [class*="virtualContainer"] {
+    flex: 1 !important;
+    min-height: 0 !important;
+}

@@ -1,0 +1,302 @@
+/* ============================================
+   ENHANCER FLOATING PANEL
+   ============================================ */
+
+#ce-enhancer-panel {
+    position: fixed;
+    top: 60px;
+    right: 10px;
+    width: 260px;
+    z-index: 2147483646;
+    pointer-events: auto;
+    background: #3C3223;
+    border: 2px solid #5A4A2E;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    color: #E8D5B5;
+    overflow: hidden;
+    user-select: none;
+}
+
+#ce-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 10px;
+    background: #2E2518;
+    cursor: move;
+    font-weight: bold;
+    font-size: 13px;
+    color: #dc7128;
+    border-bottom: 1px solid #5A4A2E;
+}
+
+#ce-panel-collapse {
+    background: none;
+    border: 1px solid #5A4A2E;
+    color: #E8D5B5;
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#ce-panel-collapse:hover {
+    background: #5A4A2E;
+}
+
+#ce-panel-body {
+    padding: 8px;
+    max-height: 500px;
+    overflow-y: auto;
+    transition: max-height 0.3s ease, padding 0.3s ease;
+}
+
+#ce-panel-body.collapsed {
+    max-height: 0;
+    padding: 0 8px;
+    overflow: hidden;
+}
+
+.ce-section-title {
+    font-weight: bold;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #dc7128;
+    margin-bottom: 4px;
+    padding-bottom: 3px;
+    border-bottom: 1px solid rgba(220, 113, 40, 0.3);
+}
+
+.ce-subtitle {
+    font-size: 10px;
+    color: #A89070;
+    margin-bottom: 4px;
+}
+
+/* ============================================
+   DICE ODDS
+   ============================================ */
+
+#ce-dice-section,
+#ce-bank-section,
+#ce-players-section {
+    margin-bottom: 8px;
+}
+
+#ce-dice-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.ce-dice-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.ce-dice-num {
+    width: 18px;
+    text-align: right;
+    font-weight: bold;
+    font-size: 11px;
+    color: #E8D5B5;
+}
+
+.ce-dice-bar-bg {
+    flex-grow: 1;
+    background: rgba(0, 0, 0, 0.35);
+    height: 10px;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.ce-dice-bar-fill {
+    height: 100%;
+    background: #dc7128;
+    border-radius: 3px;
+    transition: width 0.3s ease;
+}
+
+.ce-dice-bar-fill.ce-highlight {
+    background: #6bb239;
+}
+
+.ce-dice-pct {
+    width: 32px;
+    text-align: right;
+    font-size: 10px;
+    color: #A89070;
+}
+
+/* ============================================
+   BANK / RESOURCE ROWS
+   ============================================ */
+
+.ce-resource-row {
+    display: flex;
+    justify-content: space-around;
+    gap: 4px;
+    margin-bottom: 4px;
+}
+
+.ce-res-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 28px;
+}
+
+.ce-res-cell.ce-empty {
+    opacity: 0.35;
+}
+
+.ce-res-cell span {
+    font-weight: bold;
+    font-size: 11px;
+}
+
+.ce-res-icon {
+    width: 18px;
+    height: 18px;
+    border-radius: 3px;
+    border: 1px solid rgba(0, 0, 0, 0.3);
+}
+
+.ce-res-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ce-res-icon-img {
+    width: 18px;
+    height: 24px;
+    object-fit: contain;
+    border-radius: 3px;
+    border: 1px solid rgba(0, 0, 0, 0.25);
+    display: block;
+}
+
+.ce-res-mini .ce-res-icon-img {
+    width: 14px;
+    height: 19px;
+}
+
+.ce-muted {
+    font-size: 9px;
+    opacity: 0.8;
+    line-height: 1.25;
+    max-height: 2.6em;
+    overflow: hidden;
+}
+
+/* Resource colors matching colonist.io palette */
+.ce-res-lumber { background: #2d6e1e; }
+.ce-res-brick  { background: #b8451c; }
+.ce-res-grain  { background: #d4a017; }
+.ce-res-wool   { background: #8bc34a; }
+.ce-res-ore    { background: #757575; }
+.ce-res-coin   { background: #ffd700; }
+.ce-res-paper  { background: #e0c88e; }
+.ce-res-cloth  { background: #8b45a6; }
+
+/* ============================================
+   PLAYER CARDS
+   ============================================ */
+
+.ce-player-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(90, 74, 46, 0.4);
+}
+
+.ce-player-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.ce-player-name {
+    font-weight: 600;
+    font-size: 11px;
+    line-height: 1.2;
+}
+
+.ce-player-row:last-child {
+    border-bottom: none;
+}
+
+.ce-player-color {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 1px solid rgba(0, 0, 0, 0.3);
+}
+
+.ce-player-cards {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    flex-wrap: wrap;
+}
+
+.ce-ck-mini span {
+    font-size: 10px;
+}
+
+.ce-unknown {
+    font-size: 10px;
+    color: #ffcc00;
+    font-weight: bold;
+}
+
+.ce-total-cards {
+    align-self: flex-end;
+    margin-top: 2px;
+    font-weight: bold;
+    font-size: 11px;
+    color: #dc7128;
+    background: rgba(0, 0, 0, 0.25);
+    padding: 1px 5px;
+    border-radius: 3px;
+}
+
+.ce-no-data {
+    color: #A89070;
+    font-size: 11px;
+    font-style: italic;
+    padding: 4px 0;
+}
+
+/* ============================================
+   SCROLLBAR
+   ============================================ */
+
+#ce-panel-body::-webkit-scrollbar {
+    width: 5px;
+}
+
+#ce-panel-body::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.2);
+}
+
+#ce-panel-body::-webkit-scrollbar-thumb {
+    background: #5A4A2E;
+    border-radius: 3px;
+}
