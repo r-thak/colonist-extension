@@ -1,0 +1,10 @@
+{
+  "name": "colonist-extension",
+  "private": true,
+  "scripts": {
+    "test": "node test/log-container.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^26.0.0"
+  }
+}
