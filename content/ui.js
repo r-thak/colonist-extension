@@ -280,13 +280,9 @@ function updateUI() {
     const st = window.ceState;
 
     chrome.storage.sync.get(['colonistSettings'], (result) => {
-        const settings = {
-            tracker: true,
-            diceEngine: true,
-            ...(result.colonistSettings || {}),
-        };
-        const showTracker = settings.tracker !== false;
-        const showDice = settings.diceEngine !== false;
+        const settings = result.colonistSettings || { tracker: false, diceEngine: false };
+        const showTracker = settings.tracker;
+        const showDice = settings.diceEngine;
 
         if (!showTracker && !showDice) {
             removePanel();
@@ -319,8 +315,8 @@ function updateUI() {
 function updateDiceOnly() {
     if (!cePanel || !cePanel.isConnected) return;
     chrome.storage.sync.get(['colonistSettings'], (result) => {
-        const settings = { diceEngine: true, ...(result.colonistSettings || {}) };
-        if (settings.diceEngine === false) return;
+        const settings = result.colonistSettings || {};
+        if (!settings.diceEngine) return;
         if (!window.ceState) return;
         updateDiceUI(window.ceState);
     });

@@ -128,8 +128,8 @@ chrome.storage.onChanged.addListener((changes, namespace) => {
 chrome.storage.sync.get(['colonistSettings'], (result) => {
     const defaultSettings = {
         fullscreen: false,
-        tracker: true,
-        diceEngine: true,
+        tracker: false,
+        diceEngine: false,
         hideChat: false,
     };
     applySettings(result.colonistSettings || defaultSettings);

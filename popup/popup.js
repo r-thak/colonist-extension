@@ -26,13 +26,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function loadSettings() {
     chrome.storage.sync.get(['colonistSettings'], (result) => {
-      const settings = {
+      const settings = result.colonistSettings || {
         fullscreen: false,
-        tracker: true,
-        diceEngine: true,
+        tracker: false,
+        diceEngine: false,
         hideChat: false,
         playerNameOverride: '',
-        ...(result.colonistSettings || {}),
       };
       Object.keys(elements).forEach((key) => {
         if (elements[key]) elements[key].checked = !!settings[key];
@@ -48,11 +47,6 @@ document.addEventListener('DOMContentLoaded', () => {
     chrome.storage.sync.get(['colonistSettings'], (result) => {
       const prev = result.colonistSettings || {};
       const settings = {
-        fullscreen: false,
-        tracker: true,
-        diceEngine: true,
-        hideChat: false,
-        playerNameOverride: '',
         ...prev,
         fullscreen: !!elements.fullscreen?.checked,
         tracker: !!elements.tracker?.checked,

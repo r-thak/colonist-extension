@@ -795,11 +795,7 @@ function initTracker() {
     state.trackerAttached = true;
 
     chrome.storage.sync.get(['colonistSettings'], (r) => {
-        state._cachedColonistSettings = {
-            tracker: true,
-            diceEngine: true,
-            ...((r && r.colonistSettings) || {}),
-        };
+        state._cachedColonistSettings = r.colonistSettings || {};
         state.registry.scan(state._cachedColonistSettings);
         state.registry.observe(() => state._cachedColonistSettings);
 
@@ -829,11 +825,7 @@ function initTracker() {
 
 chrome.storage.onChanged.addListener((changes, namespace) => {
     if (namespace === 'sync' && changes.colonistSettings) {
-        state._cachedColonistSettings = {
-            tracker: true,
-            diceEngine: true,
-            ...(changes.colonistSettings.newValue || {}),
-        };
+        state._cachedColonistSettings = changes.colonistSettings.newValue || {};
         state.registry.scan(state._cachedColonistSettings);
     }
 });
