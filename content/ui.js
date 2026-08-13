@@ -61,7 +61,10 @@ function loadPanelPosition(panel) {
     chrome.storage.local.get(['cePanelState'], (r) => {
         const s = r.cePanelState;
         if (!s) return;
-        if (typeof s.left === 'number') panel.style.left = `${s.left}px`;
+        if (typeof s.left === 'number') {
+            panel.style.left = `${s.left}px`;
+            panel.style.right = 'auto';
+        }
         if (typeof s.top === 'number') panel.style.top = `${s.top}px`;
         if (s.right != null) panel.style.right = s.right;
         const body = panel.querySelector('#ce-panel-body');
@@ -85,15 +88,15 @@ function savePanelPosition(panel, collapsed) {
 }
 
 function ensurePanel() {
-    if (cePanel && document.body.contains(cePanel)) {
+    if (cePanel && !cePanel.isConnected) cePanel = null;
+
+    if (cePanel) {
         applyNativeTheme(cePanel);
         return cePanel;
     }
 
     cePanel = document.createElement('div');
     cePanel.id = 'ce-enhancer-panel';
-    cePanel.style.zIndex = '2147483646';
-    cePanel.style.pointerEvents = 'auto';
     cePanel.innerHTML = `
         <div id="ce-panel-header">
             <span id="ce-panel-title">Enhancer</span>
@@ -118,11 +121,6 @@ function ensurePanel() {
     `;
     document.body.appendChild(cePanel);
     applyNativeTheme(cePanel);
-    if (!probeNativePanelStyles()) {
-        cePanel.style.backgroundColor = '#2a241c';
-        cePanel.style.color = '#f0e6d2';
-        cePanel.style.border = '1px solid #5a4a2e';
-    }
     loadPanelPosition(cePanel);
 
     const header = cePanel.querySelector('#ce-panel-header');
@@ -163,7 +161,7 @@ function ensurePanel() {
 }
 
 function removePanel() {
-    if (cePanel && document.body.contains(cePanel)) cePanel.remove();
+    if (cePanel && cePanel.isConnected) cePanel.remove();
     cePanel = null;
 }
 
@@ -319,7 +317,7 @@ function updateUI() {
 }
 
 function updateDiceOnly() {
-    if (!cePanel || !document.body.contains(cePanel)) return;
+    if (!cePanel || !cePanel.isConnected) return;
     chrome.storage.sync.get(['colonistSettings'], (result) => {
         const settings = { diceEngine: true, ...(result.colonistSettings || {}) };
         if (settings.diceEngine === false) return;
@@ -330,6 +328,7 @@ function updateDiceOnly() {
 
 window.addEventListener('CE_STATE_UPDATED', updateUI);
 window.addEventListener('CE_DICE_UPDATED', updateDiceOnly);
+window.addEventListener('CE_FS_APPLIED', updateUI);
 
 chrome.storage.onChanged.addListener((changes, namespace) => {
     if (namespace === 'sync' && changes.colonistSettings) updateUI();

@@ -7,6 +7,12 @@
   "content_scripts": [
     {
       "matches": ["*://colonist.io/*", "*://*.colonist.io/*"],
+      "js": ["content/fullscreen_page.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["*://colonist.io/*", "*://*.colonist.io/*"],
       "css": ["styles/fullscreen.css", "styles/tracker.css"],
       "js": ["content/tracker.js", "content/ui.js", "content/fullscreen.js"],
       "run_at": "document_idle"

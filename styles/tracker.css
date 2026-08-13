@@ -3,12 +3,16 @@
    ============================================ */
 
 #ce-enhancer-panel {
-    position: fixed;
+    position: fixed !important;
     top: 60px;
     right: 10px;
     width: 260px;
-    z-index: 2147483646;
-    pointer-events: auto;
+    max-width: calc(100vw - 20px);
+    z-index: 2147483647 !important;
+    pointer-events: auto !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    isolation: isolate;
     background: #3C3223;
     border: 2px solid #5A4A2E;
     border-radius: 8px;
