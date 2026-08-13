@@ -8,7 +8,7 @@
     {
       "matches": ["*://colonist.io/*", "*://*.colonist.io/*"],
       "css": ["styles/fullscreen.css", "styles/tracker.css"],
-      "js": ["content/log-container.js", "content/tracker.js", "content/ui.js", "content/fullscreen.js"],
+      "js": ["content/tracker.js", "content/ui.js", "content/fullscreen.js"],
       "run_at": "document_idle"
     }
   ],

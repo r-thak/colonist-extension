@@ -56,8 +56,11 @@ function diceValuesFromImgs(imgs) {
     const vals = [];
     for (const img of imgs) {
         const alt = (img.getAttribute('alt') || '').trim();
-        const dm = alt.match(/^dice_([1-6])$/i);
-        if (dm) vals.push(parseInt(dm[1], 10));
+        let m = alt.match(/^dice_([1-6])$/i);
+        if (!m) {
+            m = (img.src || '').match(/[/]dice_([1-6])\./i);
+        }
+        if (m) vals.push(parseInt(m[1], 10));
     }
     return vals;
 }
@@ -247,25 +250,22 @@ class GameState {
         this.diceEngine = new BalancedDiceEngine();
         this.players = {};
         this.bank = {};
-        this.pendingUnknownSteals = [];
         this.messageHashes = [];
         this.maxMessageHashes = 400;
-        this.seenDataIndex = new Map();
         this.rollsSeen = 0;
         this.lastDataIndex = null;
         this.trackerAttached = false;
         this._cachedColonistSettings = {};
         this._logObserver = null;
-        this._logAttachEl = null;
+        this._logRoot = null;
+        this._didInitLogObserver = false;
         this.reset();
     }
 
     reset() {
         this.players = {};
         this.bank = {};
-        this.pendingUnknownSteals = [];
         this.messageHashes = [];
-        this.seenDataIndex.clear();
         this.diceEngine.reset();
         this.rollsSeen = 0;
         this.lastDataIndex = null;
@@ -429,6 +429,9 @@ const state = new GameState();
 window.ceState = state;
 
 function emitState() {
+    // syncPublicTotals walks Colonist's obfuscated player-row markup on every
+    // parsed log row; keep a bad DOM shape from throwing out of the
+    // MutationObserver callback and killing tracking for the rest of the game.
     try {
         state.syncPublicTotals();
     } catch (e) {
@@ -560,7 +563,9 @@ function processFeedRow(rowEl) {
 
     const lower = norm.toLowerCase();
 
-    if (lower.includes(' rolled ') && diceVals.length >= 2) {
+    // Word-boundary "rolled" — avoid requiring spaces on both sides (log text often ends with "rolled" then dice).
+    const looksLikeRoll = /\brolled\b/i.test(norm) && diceVals.length >= 2;
+    if (looksLikeRoll) {
         const sum = diceVals[0] + diceVals[1];
         state.diceEngine.recordRoll(sum);
         state.rollsSeen++;
@@ -703,7 +708,6 @@ function processFeedRow(rowEl) {
             applyResources(stealerKey, { [resList[0]]: 1 });
             applyResources(victimKey, { [resList[0]]: -1 });
         } else if (stealerKey && victimKey) {
-            state.pendingUnknownSteals.push({ stealerKey, victimKey });
             gainUnknownCard(stealerKey);
             loseUnknownCard(victimKey);
             mutated = true;
@@ -722,34 +726,75 @@ function processFeedRow(rowEl) {
     return false;
 }
 
+function isValidLogRoot(el) {
+    if (!el || !el.querySelector) return false;
+    return !!el.querySelector('[data-index][class*="scrollItemContainer"]');
+}
+
+function findLogContainer() {
+    const row = document.querySelector('[data-index][class*="scrollItemContainer"]');
+    if (row) {
+        let n = row.parentElement;
+        while (n && n !== document.body) {
+            if (n.matches && n.matches('[class*="virtualScroller"]')) return n;
+            n = n.parentElement;
+        }
+        n = row.parentElement;
+        while (n && n !== document.body) {
+            if (n.matches && n.matches('[class*="virtualContainer"]')) return n;
+            n = n.parentElement;
+        }
+        return row.parentElement || null;
+    }
+    const scroller = document.querySelector('[class*="virtualScroller"]');
+    if (scroller && isValidLogRoot(scroller)) return scroller;
+    const vc = document.querySelector('[class*="virtualContainer"]');
+    if (vc && isValidLogRoot(vc)) return vc;
+    const gameLog = document.getElementById('game-log-text');
+    if (gameLog && isValidLogRoot(gameLog)) return gameLog;
+    const scene = document.getElementById('scene_room_right_message_container');
+    if (scene && isValidLogRoot(scene)) return scene;
+    const gl = document.querySelector('[class*="gameLog"]');
+    if (gl && isValidLogRoot(gl)) return gl;
+    return null;
+}
+
 function scanExistingLog(root) {
-    root.querySelectorAll('[data-index][class*="scrollItemContainer"]').forEach((row) => {
+    const rows = root.querySelectorAll('[data-index][class*="scrollItemContainer"]');
+    rows.forEach((row) => {
+        const feed = row.querySelector('[class*="feedMessage"]');
+        if (!feed) return;
+        const mp = feed.querySelector('[class*="messagePart"]');
+        if (!mp) return;
         processFeedRow(row);
     });
 }
 
-let _logInitGeneration = 0;
-
 function initTracker() {
+    if (state._didInitLogObserver && state._logRoot && !document.body.contains(state._logRoot)) {
+        state._didInitLogObserver = false;
+        state.trackerAttached = false;
+        if (state._logObserver) {
+            state._logObserver.disconnect();
+            state._logObserver = null;
+        }
+        state._logRoot = null;
+        state._emitStatus();
+    }
+
+    if (state._didInitLogObserver) return;
+
     const targetNode = findLogContainer();
-    if (!targetNode) {
-        setTimeout(initTracker, 800);
+    if (!targetNode || !isValidLogRoot(targetNode)) {
+        setTimeout(initTracker, 1000);
         return;
     }
-    if (state._logAttachEl === targetNode && state._logObserver) return;
 
-    const gen = ++_logInitGeneration;
-    if (state._logObserver) {
-        state._logObserver.disconnect();
-        state._logObserver = null;
-    }
-    state._logAttachEl = targetNode;
+    state._didInitLogObserver = true;
+    state._logRoot = targetNode;
     state.trackerAttached = true;
 
     chrome.storage.sync.get(['colonistSettings'], (r) => {
-        if (gen !== _logInitGeneration) return;
-        if (!targetNode.isConnected) return;
-
         state._cachedColonistSettings = {
             tracker: true,
             diceEngine: true,
@@ -758,12 +803,9 @@ function initTracker() {
         state.registry.scan(state._cachedColonistSettings);
         state.registry.observe(() => state._cachedColonistSettings);
 
-        try {
-            scanExistingLog(targetNode);
-        } catch (e) {
-            console.warn('[CE] scanExistingLog', e);
-        }
+        scanExistingLog(targetNode);
 
+        if (state._logObserver) state._logObserver.disconnect();
         state._logObserver = new MutationObserver((mutations) => {
             for (const m of mutations) {
                 m.addedNodes.forEach((node) => {
@@ -781,11 +823,7 @@ function initTracker() {
         state._logObserver.observe(targetNode, { childList: true, subtree: true });
 
         state._emitStatus();
-        try {
-            emitState();
-        } catch (e) {
-            console.warn('[CE] emitState', e);
-        }
+        emitState();
     });
 }
 
@@ -806,39 +844,10 @@ if (document.body) {
     document.addEventListener('DOMContentLoaded', initTracker);
 }
 
-let _ceUiGameWatch = null;
-(function watchForUiGameOnce() {
-    if (document.getElementById('ui-game')) {
-        initTracker();
-        return;
-    }
-    if (_ceUiGameWatch) return;
-    _ceUiGameWatch = new MutationObserver(() => {
-        if (document.getElementById('ui-game')) {
-            _ceUiGameWatch.disconnect();
-            _ceUiGameWatch = null;
-            state._logAttachEl = null;
-            _logInitGeneration++;
-            if (state._logObserver) {
-                state._logObserver.disconnect();
-                state._logObserver = null;
-            }
-            initTracker();
-        }
-    });
-    _ceUiGameWatch.observe(document.documentElement, { childList: true, subtree: true });
-})();
-
-setTimeout(() => {
-    if (!state._logObserver) initTracker();
-}, 2500);
-
 chrome.storage.onChanged.addListener((changes, namespace) => {
     if (namespace === 'local' && changes.resetCardCounts) {
         state.players = {};
-        state.pendingUnknownSteals = [];
         state.messageHashes = [];
-        state.seenDataIndex.clear();
         state.initBank();
         const targetNode = findLogContainer();
         if (targetNode) scanExistingLog(targetNode);
